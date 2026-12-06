@@ -37,6 +37,19 @@ test('R1: explicit opt-outs apply to field attributes and editable roots', async
     assert.equal(f.doc.querySelector('[contenteditable]')!.getAttribute('data-placeholder'), 'Ask anything.');
   } finally { f.close(); }
 });
+test('R6: model picker row and tab titles keep their original text', async () => {
+  const row = 'Nous Portal · anthropic/claude-fable-5.2';
+  const f = fixture(`<div role="listbox"><button id=":r1:-opt-0" title="${row}"><span title="${row}">Nous Portal</span></button></div><button class="flex items-center justify-center border-b-2" title="Hermes Agent">H</button><span title="Custom picker unrelated tooltip text.">Hint</span>`);
+  try {
+    await f.controller.connect(f.transport); await wait();
+    const sent = f.calls.flat();
+    assert.equal(f.doc.querySelector('button[id*="-opt-"]')!.getAttribute('title'), row);
+    assert.equal(f.doc.querySelector('button[id*="-opt-"] span')!.getAttribute('title'), row);
+    assert.equal(f.doc.querySelector('button[class*="border-b-2"]')!.getAttribute('title'), 'Hermes Agent');
+    assert.ok(!sent.some(text => text.includes('claude-fable') || text === 'Hermes Agent'), 'picker titles must not reach the translator');
+    assert.ok(sent.includes('Custom picker unrelated tooltip text.'), 'regular titles are still translated');
+  } finally { f.close(); }
+});
 test('R4: changing protected names invalidates existing and newly reused translations', async () => {
   let names: string[] = [];
   const source = 'Use Memory Explorer to inspect saved memories.';
