@@ -14,6 +14,10 @@ type Target = { node: Text | Element; attribute?: string; source: string; key: s
 const ATTRS = ['title', 'aria-label', 'placeholder', 'data-placeholder', 'aria-description'];
 // Verified on BB 0.50 / SDK 0.6.157. New editors can opt out with translate="no".
 const EXCLUDED = 'script,style,noscript,code,pre,samp,kbd,textarea,svg,canvas,iframe,webview,[contenteditable]:not([contenteditable="false"]),[role="textbox"],.monaco-editor,.xterm,.cm-editor,[data-message-column],[data-timeline-items],[data-markdown-preview],[data-source-code],[data-diff],[translate="no"],[data-bb-russian-skip]';
+// Model picker rows (button[id*="-opt-"], verified BB 0.50–0.51) and provider
+// tabs carry technical model names in title. Translating them adds no value
+// and breaks DOM adapters that match rows by their title (e.g. model favorites).
+const PICKER_TITLE_SKIP = 'button[id*="-opt-"],[role="listbox"] button[title],button[class*="border-b-2"][title]';
 const NAMES = '[data-sidebar-thread-id],[data-sidebar-section-id],[data-thread-title],a[href*="/threads/"],a[href*="/projects/"],a[href*="?author="],[data-provider-id],[data-model-id],h1';
 const PROSE_STYLE = 'p,small,label,[role="tooltip"],[role="alert"],[role="status"],[aria-describedby],.text-muted-foreground,.text-subtle-foreground';
 const INLINE_BLOCK = 'p,small,label,[role="tooltip"],.text-muted-foreground';
@@ -97,6 +101,8 @@ export class RussianDOM {
   private state(target: Target): RecordState | undefined { return target.attribute ? this.attrRecords.get(target.node as Element)?.get(target.attribute) : this.textRecords.get(target.node as Text); }
   private eligible(el: Element, attribute?: string): boolean {
     if (el.closest('[translate="no"],[data-bb-russian-skip]')) return false;
+    // Model picker titles hold technical names; translating them breaks adapters.
+    if (attribute === 'title' && el.closest(PICKER_TITLE_SKIP)) return false;
     // Input values never enter the pipeline. Only explanatory attributes do.
     if (attribute && el.matches('input,textarea,[role="textbox"],[contenteditable]')) {
       if (el.matches('input[type="password"],input[type="hidden"]')) return false;

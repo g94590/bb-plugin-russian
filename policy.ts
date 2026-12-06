@@ -36,7 +36,7 @@ export function letterId(index: number): string {
   return result;
 }
 /** Increment when protection or DOM marker semantics change; old translations stay isolated. */
-export const POLICY_VERSION = 'russian-0.2.0-3';
+export const POLICY_VERSION = 'russian-0.2.0-4';
 
 function commandFragments(text: string, names: Set<string>): string[] {
   const stop = 'to|and|or|for|with|on|in|from|then|after|before|command|commands|tool|tools|print|prints|finishes|fails|needs|requires|becomes|is|are|was|which|when|while|that|the|a|an';
